@@ -1,5 +1,5 @@
 #
-VER=1.0.7
+VER=1.0.9
 BASENAME=py-ipamctl
 RELNAME=${BASENAME}-${VER}
 RELPATH=release
@@ -19,25 +19,31 @@ FILES= LICENSE \
 all:
 	@echo "targets: (when in doubt got in reverse order)"
 	@echo "  push_release - push release to git"
-	@echo "  release  - update versions. make package. update distfile. create a release. tag tree"
+	@echo "  release  - tag tree"
+	@echo "  pre_release  - update versions. make package. update distfile. create a release."
 	@echo "  update_distfile - update distfile hash and size of the package"
 	@echo "  make_package - create a new package"
 	@echo "  update_version - update version numbers in files"
 
-release: update_version make_package update_distfile
+release: pre_release
 	git tag v${VER}
 
 push_release:
-	git push origin
 	git push origin --tags
 	@echo "version updated to ${VER}"
 	@echo "updates pushed to origin."
 	@echo "ready to create release"
 
+pre_release: update_version make_package update_distfile
+	git push origin
+
 update_version:
 	sed -i 's/\(IPAMCTL_VERSION *= *\).*/\1"${VER}"/' ipamctl
-	for f in ${obsd_versions}; do sed -i 's/\(V = *\).*/\1${VER}/' ${obsd_pkg_dir}/$$f/Makefile; done
-	-git commit -m "update version" ${obsd_pkg_dir}/*/Makefile ipamctl
+	for f in ${obsd_versions}; do \
+		sed -i 's/\(V = *\).*/\1${VER}/' ${obsd_pkg_dir}/$$f/Makefile; \
+		sed -i -E 's/(.*libipam)-[0-9\.]+(.*)$$/\1-${VER}.\2/' ${obsd_pkg_dir}/$$f/pkg/PLIST; \
+	done
+	-git commit -m "update version" ${obsd_pkg_dir}/*/Makefile ${obsd_pkg_dir}/*/pkg/PLIST ipamctl
 
 make_package:
 	[ -f ${.CURDIR}/${RELPATH}/${RELNAME}.tar.gz ] || (\
