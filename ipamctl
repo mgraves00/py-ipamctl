@@ -312,6 +312,8 @@ def do_record(cmd, opts):
 
 def do_address(cmd, opts):
     if cmd == 'show':
+        dprint('[DEBUG] show address')
+        dprint(f'[DEBUG] {opts}')
         if len(opts) < 1:
             eprint("error: not enough arguments")
             eprint("show address <10.0.0.1>")
@@ -330,6 +332,8 @@ def do_address(cmd, opts):
 
 def do_network(cmd, opts):
     if cmd == 'show':
+        dprint('[DEBUG] show network')
+        dprint(f'[DEBUG] {opts}')
         if len(opts) < 1:
             eprint("error: not enough arguments")
             eprint("show network <10.0.0.0/24>")
@@ -343,8 +347,10 @@ def do_network(cmd, opts):
         print_records(rc)
         return True
     elif cmd == 'export':
+        dprint('[DEBUG] export network')
+        dprint(f'[DEBUG] {opts}')
         if len(opts) < 2:
-            eprint("error: missing network/bitmask ")
+            eprint("error: missing network/bitmask type")
             return False
         network = opts.pop(0)
         exp_type = opts.pop(0)
