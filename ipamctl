@@ -497,7 +497,7 @@ def usage():
     """)
 
 def main():
-    global force, include_subs, ipamcon
+    global force, include_subs, ipamcon, DEBUG
 
     action = None
     resource = None
